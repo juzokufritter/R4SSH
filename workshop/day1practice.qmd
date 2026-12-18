@@ -1,0 +1,144 @@
+---
+title: "day1practice"
+format: html:
+    toc: true
+    toc-depth: 3
+    code-tools: true
+    code-copy: true
+execute:
+  echo: true
+  warning: false
+  message: false
+
+---
+
+## Quarto
+
+Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see <https://quarto.org>.
+
+## Running Code
+
+When you click the **Render** button a document will be generated that includes both content and the output of embedded code. You can embed code like this:
+
+```{r}
+1 + 1
+```
+
+You can add options to executable code like this
+
+```{r}
+#| echo: false
+2 * 2
+```
+
+The `echo: false` option disables the printing of code (only output is displayed).
+
+```{r load-core}
+library(tidyverse)   # dplyr, ggplot2, readr, tidyr, stringr, forcats, purrr, tibble
+library(here)        # robust file paths
+library(readxl)      # Excel files
+library(flextable)   # nice tables for reports
+```
+```{r here-check}
+here::here()
+here::here("scripts")
+here::here("data")
+```
+```{r demo-tibble}
+speakers <- tibble::tibble(
+  speaker  = c("S01", "S02", "S03", "S04", "S05"),
+  age      = c(23, 45, 67, 34, 29),
+  register = c("spoken", "written", "spoken", "spoken", "written"),
+  tokens   = c(1203, 847, 2104, 1567, 923)
+)
+
+speakers
+```
+```{r demo-inspect}
+str(speakers)
+dplyr::glimpse(speakers)
+summary(speakers)
+head(speakers, 3)
+```
+
+```{r import-xlsx}
+
+testdat_xlsx <- readxl::read_excel(here::here("data", "testdat.xlsx"))
+dplyr::glimpse(testdat_xlsx)
+```
+
+```{r import-rda}
+testdat_rda <- base::readRDS(here::here("data", "testdat.rda"))
+dplyr::glimpse(testdat_rda)
+```
+
+```{r inspect-txt}
+readLines(here::here("data", "testdat.txt"), n = 3)
+```
+
+```{r import-txt}
+testdat_txt <- read.delim(here::here("data", "testdat.txt"), sep = "\t")
+dplyr::glimpse(testdat_txt)
+```
+```{r import-delim-example, eval=FALSE}
+# For a semicolon-separated file:
+readr::read_delim(here::here("data", "some_file.txt"), delim = ";")
+```
+
+```{r make-samples}
+dir.create(here::here("data", "samples"), showWarnings = FALSE)
+
+writeLines("Blue sky to forever",
+           here::here("data", "samples", "doc1.txt"))
+writeLines("green grass blows in the wind dancing.",
+           here::here("data", "samples", "doc2.txt"))
+writeLines("It would be a much better sight without you terfie.",
+           here::here("data", "samples", "doc3.txt"))
+writeLines("Girl get a life.",
+           here::here("data", "samples" , "docalbert.txt" ))
+```
+
+```{r list-samples}
+corpus_files <- list.files(
+  here::here("data", "samples"),
+  pattern    = "\\.txt$",
+  full.names = TRUE
+)
+
+corpus_files
+```
+
+```{r read-many}
+corpus_texts <- corpus_files |>
+  purrr::map_chr(~ paste(readLines(.x), collapse = " "))
+
+names(corpus_texts) <- basename(corpus_files)
+corpus_texts
+```
+```{r corpus-tibble}
+corpus_tbl <- tibble::tibble(
+  file = basename(corpus_files),
+  text = corpus_texts
+)
+
+corpus_tbl
+```
+```{r ex-3-2, eval=FALSE}
+# 1. List all .rda files in data/
+rda_files <- list.files(
+  here::here("data" , "samples"),
+  pattern    = "\\rda$",
+  full.names = TRUE
+)
+
+rda_files
+
+# 2. Read each file with readRDS and store in a list
+rda_contents <- purrr::map(rda_files, readRDS)
+
+# 3. Name each element after its source file (without the .rda extension)
+names(rda_contents) <- tools::file_path_sans_ext(basename(rda_files))
+
+# Preview: class of each loaded object
+purrr::map(rda_contents, class)
+```
