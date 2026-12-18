@@ -43,7 +43,7 @@ sqrt(144)
 round(3.14159, digits = 2)
 
 # nchar() counts the characters in a string  
-nchar("linguistics")  
+nchar("linguistics")
 ```
   
  
